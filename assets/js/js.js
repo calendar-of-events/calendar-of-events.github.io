@@ -17,8 +17,8 @@
       // Чтобы кнопка «Войти с помощью Google» (или Яндекс) работала у всех посетителей сайта сразу без ввода настроек,
       // впишите свой Client ID один раз в строки ниже:
       const PRECONFIGURED_OAUTH = {
-        googleClientId: '445764536800-dfc6ai2sc0q1uso8hsch9faar1a3g3l9.apps.googleusercontent.com',
-        yandexClientId: '2a33579824b5423e81601a905e7c3248'
+        googleClientId: '261246336929-cvkti37rj7jqsmuqjd8ao1qsa2df9p2p.apps.googleusercontent.com',
+        yandexClientId: 'e19d84ca1a8c4e9db4819904b691c83f'
       };
 
       let MONTHS_RU = [
