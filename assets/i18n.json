@@ -1,8 +1,8 @@
 {
   "ru": {
     "locale": "ru-RU",
-    "meta.title": "Календарь событий",
-    "brand.title": "Календарь событий",
+    "meta.title": "Event Calendar",
+    "brand.title": "Event Calendar",
     "nav.sections": "Разделы",
     "nav.calendar": "Календарь",
     "nav.stats": "Статистика",
@@ -357,11 +357,11 @@
     "modal.oauthNoToken": "токен не получен",
     "provider.google": "Google",
     "provider.yandex": "Яндекс",
-    "privacy.title": "Политика конфиденциальности — Календарь событий",
-    "privacy.backLink": "← Вернуться в «Календарь событий»",
-    "privacy.updated": "Обновлено: 19 декабря 2026 г.",
+    "privacy.title": "Политика конфиденциальности — Event Calendar",
+    "privacy.backLink": "← Вернуться в Event Calendar",
+    "privacy.updated": "Обновлено: 27 декабря 2026 г.",
     "privacy.h1": "Политика конфиденциальности",
-    "privacy.subtitle": "Веб-приложение «Календарь событий» (размещённое на <code>calendar-of-events.github.io</code>).",
+    "privacy.subtitle": "Веб-приложение <strong>Event Calendar</strong> (размещённое на <code>calendar-of-events.github.io</code>).",
     "privacy.callout": "<strong>Коротко:</strong> приложение работает полностью в вашем браузере и не имеет собственного серверного хранилища. Ваши события, метки и настройки не отправляются разработчику и не передаются третьим лицам. Облачное резервное копирование выполняется напрямую между вашим браузером и вашим личным аккаунтом Google Диск или Яндекс Диск.",
     "privacy.s1Title": "1. Какие данные хранятся локально в браузере",
     "privacy.s1Intro": "Для работы календаря без обязательной регистрации приложение сохраняет данные в локальном хранилище вашего браузера (<code>localStorage</code> и <code>sessionStorage</code>):",
@@ -374,7 +374,7 @@
     "privacy.s2Intro": "Авторизация через Google является полностью добровольной и нужна только для резервного копирования и восстановления данных на вашем личном Google Диске. Приложение запрашивает только минимально необходимые разрешения:",
     "privacy.s2Li1": "<code>openid</code>, <code>email</code>, <code>profile</code> — исключительно для отображения имени, email и аватара подключённого аккаунта в интерфейсе приложения;",
     "privacy.s2Li2": "<code>https://www.googleapis.com/auth/drive.file</code> — исключительно для поиска, создания, обновления и чтения <strong>одного</strong> файла резервной копии <code>calendar-events-backup.json</code> на вашем Google Диске, созданного самим приложением. Приложение не имеет доступа к остальным файлам вашего Google Диска.",
-    "privacy.s2LimitedUse": "<strong>Соблюдение Google API Services User Data Policy (Limited Use):</strong> Использование и передача приложением «Календарь событий» информации, полученной от Google API, соответствует <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener noreferrer\">Политике использования данных пользователей сервисов Google API</a>, включая требования ограниченного использования (Limited Use). Данные Google не используются для рекламы, аналитики, профилирования, обучения моделей ИИ и не передаются третьим лицам.",
+    "privacy.s2LimitedUse": "<strong>Соблюдение Google API Services User Data Policy (Limited Use):</strong> Использование и передача приложением Event Calendar информации, полученной от Google API, соответствует <a href=\"https://developers.google.com/terms/api-services-user-data-policy\" target=\"_blank\" rel=\"noopener noreferrer\">Политике использования данных пользователей сервисов Google API</a>, включая требования ограниченного использования (Limited Use). Данные Google не используются для рекламы, аналитики, профилирования, обучения моделей ИИ и не передаются третьим лицам.",
     "privacy.s3Title": "3. Авторизация через Яндекс и использование Яндекс Диска",
     "privacy.s3Body": "При добровольном подключении аккаунта Яндекс запрашиваются права <code>login:info</code>, <code>login:email</code> (для отображения аккаунта) и <code>cloud_api:disk.app_folder</code> (для сохранения и восстановления файла <code>app:/calendar-events-backup.json</code> исключительно в изолированной папке приложения на вашем Яндекс Диске).",
     "privacy.s4Title": "4. Уведомления браузера",
@@ -390,8 +390,10 @@
     "privacy.s7Title": "7. Изменения политики и контакты",
     "privacy.s7P1": "Эта политика может обновляться по мере развития приложения. Актуальная версия всегда доступна на этой странице.",
     "privacy.s7P2": "По вопросам конфиденциальности и работы приложения вы можете связаться с владельцем сайта: <code>arbusx@ya.ru</code> (или через репозиторий проекта на GitHub).",
-    "privacy.footerCopy": "© 2026 Календарь событий · calendar-of-events.github.io",
-    "privacy.footerOpen": "Открыть календарь"
+    "privacy.footerCopy": "© 2026 Event Calendar · calendar-of-events.github.io",
+    "privacy.footerOpen": "Открыть календарь",
+    "footer.about": "<strong>Event Calendar</strong> — бесплатный календарь событий, меток, повторяющихся задач, напоминаний и статистики в браузере. Работает локально без обязательной регистрации и входа. Необязательный вход через Google используется только для синхронизации и резервного копирования одного файла (<code>calendar-events-backup.json</code>) на вашем личном Google Диске (<code>drive.file</code>).",
+    "footer.privacy": "Политика конфиденциальности"
   },
   "en": {
     "locale": "en-US",
@@ -753,7 +755,7 @@
     "provider.yandex": "Yandex",
     "privacy.title": "Privacy Policy — Event Calendar",
     "privacy.backLink": "← Back to Event Calendar",
-    "privacy.updated": "Updated: December 19, 2026",
+    "privacy.updated": "Updated: December 27, 2026",
     "privacy.h1": "Privacy Policy",
     "privacy.subtitle": "The <strong>Event Calendar</strong> web application (hosted at <code>calendar-of-events.github.io</code>).",
     "privacy.callout": "<strong>In short:</strong> the app runs completely in your browser and has no developer backend or server storage. Your events, tags, and settings are never sent to the developer or shared with third parties. Cloud backup happens directly between your browser and your personal Google Drive or Yandex Disk account.",
@@ -785,6 +787,8 @@
     "privacy.s7P1": "This policy may be updated as the app evolves. The latest version is always available on this page.",
     "privacy.s7P2": "For privacy or app-related questions, you can contact the site owner at <code>arbusx@ya.ru</code> (or via the project’s GitHub repository).",
     "privacy.footerCopy": "© 2026 Event Calendar · calendar-of-events.github.io",
-    "privacy.footerOpen": "Open calendar"
+    "privacy.footerOpen": "Open calendar",
+    "footer.about": "<strong>Event Calendar</strong> — a free browser-based calendar for managing events, tags, recurring schedules, reminders, and statistics. Works completely locally with no account or login required. Optional Google Sign-In is used only to back up and sync a single file (<code>calendar-events-backup.json</code>) in your personal Google Drive (<code>drive.file</code>).",
+    "footer.privacy": "Privacy Policy"
   }
 }

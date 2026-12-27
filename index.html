@@ -17,7 +17,7 @@
   </script>
   <link rel="icon" type="image/png" sizes="16x16" href="/icons/calendar16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/calendar32.png">
-  <title data-i18n="meta.title">Календарь событий</title>
+  <title data-i18n="meta.title">Event Calendar</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -26,7 +26,7 @@
     <div class="topbar-left">
       <div class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span data-i18n="brand.title">Календарь событий</span>
+        <span data-i18n="brand.title">Event Calendar</span>
       </div>
 
       <div class="view-tabs" role="tablist" aria-label="Разделы" data-i18n-aria-label="nav.sections">
@@ -304,6 +304,17 @@
   <section class="stats-view" id="statsView" aria-label="Статистика и инфографика" data-i18n-aria-label="stats.aria" hidden>
     <div class="stats-container" id="statsContainer"></div>
   </section>
+
+  <footer class="app-footer" aria-label="About Event Calendar">
+    <p class="app-footer-text" data-i18n-html="footer.about">
+      <strong>Event Calendar</strong> — a free browser-based calendar for managing events, tags, recurring schedules, reminders, and statistics. Works completely locally with no account or login required. Optional Google Sign-In is used only to back up and sync a single file (<code>calendar-events-backup.json</code>) in your personal Google Drive (<code>drive.file</code>).
+    </p>
+    <div class="app-footer-links">
+      <a href="./privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+      <span aria-hidden="true">·</span>
+      <a href="mailto:arbusx@ya.ru">arbusx@ya.ru</a>
+    </div>
+  </footer>
 
   <div class="day-tooltip" id="dayTooltip" role="tooltip"></div>
   <div class="autocomplete-menu" id="autocompleteMenu" role="listbox"></div>
