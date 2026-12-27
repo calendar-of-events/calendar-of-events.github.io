@@ -4338,8 +4338,10 @@
         const connectedNames = [];
         if (gActive) connectedNames.push(state.auth.google.user?.name || 'Google');
         if (yActive) connectedNames.push(state.auth.yandex.user?.name || t('provider.yandex'));
-        els.authStatusBtn.classList.toggle('is-connected', connectedNames.length > 0);
-        els.authStatusText.textContent = connectedNames.length > 0 ? connectedNames.join(' · ') : t('nav.signIn');
+        if (els.authStatusBtn) {
+          els.authStatusBtn.classList.toggle('is-connected', connectedNames.length > 0);
+          els.authStatusText.textContent = connectedNames.length > 0 ? connectedNames.join(' · ') : t('nav.signIn');
+        }
       }
 
       function openSettingsModal() {
@@ -5149,7 +5151,7 @@
           else if (darkQuery.addListener) darkQuery.addListener(onSystemThemeChange);
         }
 
-        els.authStatusBtn.addEventListener('click', openSettingsModal);
+        if (els.authStatusBtn) { els.authStatusBtn.addEventListener('click', openSettingsModal); }
         if (els.openMenuBtn) { els.openMenuBtn.addEventListener('click', openSettingsModal); }
         els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
         els.settingsModalBackdrop.addEventListener('click', (e) => {
