@@ -364,8 +364,8 @@
     "privacy.subtitle": "Веб-приложение <strong>Event Calendar</strong> (размещённое на <code>calendar-of-events.github.io</code>).",
     "privacy.callout": "<strong>Коротко:</strong> приложение работает полностью в вашем браузере и не имеет собственного серверного хранилища. Ваши события, метки и настройки не отправляются разработчику и не передаются третьим лицам. Облачное резервное копирование выполняется напрямую между вашим браузером и вашим личным аккаунтом Google Диск или Яндекс Диск.",
     "privacy.s1Title": "1. Какие данные хранятся локально в браузере",
-    "privacy.s1Intro": "Для работы календаря без обязательной регистрации приложение сохраняет данные в локальном хранилище вашего браузера (<code>localStorage</code> и <code>sessionStorage</code>):",
-    "privacy.s1Li1": "список событий (заголовок, описание, даты, диапазон, метка, цвет, правила повторения, настройки напоминаний) — ключ <code>calendar_events_v1</code>;",
+    "privacy.s1Intro": "Для работы календаря без обязательной регистрации приложение сохраняет данные локально в вашем браузере (<code>IndexedDB</code>, <code>localStorage</code> и <code>sessionStorage</code>):",
+    "privacy.s1Li1": "список событий (заголовок, описание, даты, диапазон, метка, цвет, правила повторения, настройки напоминаний) — база <code>IndexedDB</code> <code>calendar_events_db</code>;",
     "privacy.s1Li2": "список меток и их цветов — ключ <code>calendar_tags_v1</code>;",
     "privacy.s1Li3": "пользовательские настройки интерфейса и резервного копирования (ширина панели, режим статистики, цветовая тема, дата последнего бэкапа, флаг автосохранения) — ключи <code>calendar_settings_v1</code>, <code>calendar_sidebar_width_v1</code>, <code>calendar_theme_v1</code>;",
     "privacy.s1Li4": "отметки о уже показанных локальных напоминаниях — ключ <code>calendar_fired_reminders_v1</code>;",
@@ -393,7 +393,10 @@
     "privacy.footerCopy": "© 2026 Event Calendar · calendar-of-events.github.io",
     "privacy.footerOpen": "Открыть календарь",
     "footer.about": "<strong>Event Calendar</strong> — бесплатный календарь событий, меток, повторяющихся задач, напоминаний и статистики в браузере. Работает локально без обязательной регистрации и входа. Необязательный вход через Google используется только для синхронизации и резервного копирования одного файла (<code>calendar-events-backup.json</code>) на вашем личном Google Диске (<code>drive.file</code>).",
-    "footer.privacy": "Политика конфиденциальности"
+    "footer.privacy": "Политика конфиденциальности",
+    "sidebar.showMoreEvents": "Показать ещё {next} (показано {shown} из {total})",
+    "storage.saveErrorTitle": "Ошибка сохранения событий",
+    "storage.saveErrorBody": "Не удалось записать данные в локальную базу браузера (IndexedDB)."
   },
   "en": {
     "locale": "en-US",
@@ -760,8 +763,8 @@
     "privacy.subtitle": "The <strong>Event Calendar</strong> web application (hosted at <code>calendar-of-events.github.io</code>).",
     "privacy.callout": "<strong>In short:</strong> the app runs completely in your browser and has no developer backend or server storage. Your events, tags, and settings are never sent to the developer or shared with third parties. Cloud backup happens directly between your browser and your personal Google Drive or Yandex Disk account.",
     "privacy.s1Title": "1. What data is stored locally in your browser",
-    "privacy.s1Intro": "To work without requiring registration, the app stores data in your browser’s local storage (<code>localStorage</code> and <code>sessionStorage</code>):",
-    "privacy.s1Li1": "list of events (title, description, dates, range, tag, color, recurrence rules, reminder settings) — key <code>calendar_events_v1</code>;",
+    "privacy.s1Intro": "To work without requiring registration, the app stores data locally in your browser (<code>IndexedDB</code>, <code>localStorage</code>, and <code>sessionStorage</code>):",
+    "privacy.s1Li1": "list of events (title, description, dates, range, tag, color, recurrence rules, reminder settings) — <code>IndexedDB</code> database <code>calendar_events_db</code>;",
     "privacy.s1Li2": "list of tags and their colors — key <code>calendar_tags_v1</code>;",
     "privacy.s1Li3": "interface and backup preferences (panel width, statistics mode, color theme, last backup date, auto-save flag) — keys <code>calendar_settings_v1</code>, <code>calendar_sidebar_width_v1</code>, <code>calendar_theme_v1</code>;",
     "privacy.s1Li4": "records of already-shown local reminders — key <code>calendar_fired_reminders_v1</code>;",
@@ -789,6 +792,9 @@
     "privacy.footerCopy": "© 2026 Event Calendar · calendar-of-events.github.io",
     "privacy.footerOpen": "Open calendar",
     "footer.about": "<strong>Event Calendar</strong> — a free browser-based calendar for managing events, tags, recurring schedules, reminders, and statistics. Works completely locally with no account or login required. Optional Google Sign-In is used only to back up and sync a single file (<code>calendar-events-backup.json</code>) in your personal Google Drive (<code>drive.file</code>).",
-    "footer.privacy": "Privacy Policy"
+    "footer.privacy": "Privacy Policy",
+    "sidebar.showMoreEvents": "Show {next} more (showing {shown} of {total})",
+    "storage.saveErrorTitle": "Failed to save events",
+    "storage.saveErrorBody": "Could not write data to the browser database (IndexedDB)."
   }
 }

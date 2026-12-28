@@ -248,14 +248,75 @@
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
       }
 
-      // Persistence
-      function loadEvents() {
+      // Persistence (IndexedDB storing one record per event keyed by ev.id)
+      const EVENTS_DB_NAME = 'calendar_events_db';
+      const EVENTS_DB_VERSION = 2;
+      const EVENTS_STORE_NAME = 'events';
+      const EVENTS_LIST_PAGE_SIZE = 1000;
+
+      let eventsDbPromise = null;
+      let eventsSaveChain = Promise.resolve();
+      let allEventsVisibleLimit = EVENTS_LIST_PAGE_SIZE;
+      let lastAllEventsFilterKey = '';
+
+      function openEventsDb() {
+        if (eventsDbPromise) return eventsDbPromise;
+        eventsDbPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB is not supported in this browser'));
+            return;
+          }
+          const req = window.indexedDB.open(EVENTS_DB_NAME, EVENTS_DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (db.objectStoreNames.contains(EVENTS_STORE_NAME)) {
+              db.deleteObjectStore(EVENTS_STORE_NAME);
+            }
+            db.createObjectStore(EVENTS_STORE_NAME, { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => {
+            eventsDbPromise = null;
+            reject(req.error || new Error('Failed to open IndexedDB'));
+          };
+        });
+        return eventsDbPromise;
+      }
+
+      function runEventsTx(mode, operation) {
+        eventsSaveChain = eventsSaveChain
+          .then(async () => {
+            const db = await openEventsDb();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(EVENTS_STORE_NAME, mode);
+              const store = tx.objectStore(EVENTS_STORE_NAME);
+              operation(store);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
+              tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+            });
+          })
+          .catch((err) => {
+            notifyStorageError('storage.saveErrorBody', err);
+          });
+        scheduleAutoCloudBackup();
+      }
+
+      async function loadEvents() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
+          const db = await openEventsDb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(EVENTS_STORE_NAME, 'readonly');
+            const store = tx.objectStore(EVENTS_STORE_NAME);
+            const req = store.getAll();
+            req.onsuccess = () => {
+              const res = req.result;
+              resolve(Array.isArray(res) ? res : []);
+            };
+            req.onerror = () => reject(req.error || new Error('Failed to read events from IndexedDB'));
+          });
+        } catch (err) {
+          console.error('[Event Calendar] loadEvents error:', err);
           return [];
         }
       }
@@ -263,13 +324,53 @@
       let autoCloudBackupTimer = null;
       let suppressAutoCloudBackup = false;
 
-      function saveEvents(events) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-        } catch {
-          // Ignore storage quota errors gracefully
+      function notifyStorageError(messageKey, err) {
+        console.error('[Event Calendar] storage error:', err);
+        const detail = err && err.message ? err.message : String(err || '');
+        if (typeof showReminderToast === 'function') {
+          showReminderToast({
+            title: t('storage.saveErrorTitle'),
+            meta: detail ? `${t(messageKey)} (${detail})` : t(messageKey),
+            color: '#dc2626'
+          });
         }
-        scheduleAutoCloudBackup();
+      }
+
+      function putEventInDb(ev) {
+        if (!ev || !ev.id) return;
+        const copy = { ...ev };
+        runEventsTx('readwrite', (store) => {
+          store.put(copy);
+        });
+      }
+
+      function putEventsInDb(events) {
+        const copies = Array.isArray(events) ? events.filter((ev) => ev && ev.id).map((ev) => ({ ...ev })) : [];
+        if (copies.length === 0) return;
+        runEventsTx('readwrite', (store) => {
+          for (const ev of copies) store.put(ev);
+        });
+      }
+
+      function deleteEventInDb(id) {
+        if (!id) return;
+        runEventsTx('readwrite', (store) => {
+          store.delete(id);
+        });
+      }
+
+      function clearEventsInDb() {
+        runEventsTx('readwrite', (store) => {
+          store.clear();
+        });
+      }
+
+      function saveEvents(events) {
+        const snapshot = Array.isArray(events) ? events.filter((ev) => ev && ev.id).map((ev) => ({ ...ev })) : [];
+        runEventsTx('readwrite', (store) => {
+          store.clear();
+          for (const ev of snapshot) store.put(ev);
+        });
       }
 
       function loadTags(eventsList) {
@@ -427,7 +528,7 @@
       const todayIso = getTodayIso();
       const currentYear = new Date().getFullYear();
 
-      const initialEvents = loadEvents();
+      const initialEvents = [];
       const initialTags = loadTags(initialEvents);
       const initialSettings = loadSettings();
       const initialAuth = loadAuth();
@@ -1186,13 +1287,22 @@
         return true;
       }
 
-      function buildDayIndexForRange(rangeStart, rangeEnd) {
+      function buildDayIndexForRange(rangeStart, rangeEnd, countYear = null) {
         const map = new Map();
         const expandedOccurrences = [];
+        const monthCounts = new Array(12).fill(0);
+        let yearEventCount = 0;
+        const yearStart = countYear !== null ? `${countYear}-01-01` : rangeStart;
+        const yearEnd = countYear !== null ? `${countYear}-12-31` : rangeEnd;
 
         for (const ev of state.events) {
           if (!isEventShownOnCalendar(ev)) continue;
           const occs = expandEventOccurrencesInPeriod(ev, rangeStart, rangeEnd);
+          if (occs.length === 0) continue;
+
+          let countedInYear = false;
+          let monthMask = 0;
+
           for (const occ of occs) {
             expandedOccurrences.push({
               ...ev,
@@ -1201,6 +1311,24 @@
               _baseEvent: ev,
               _isOccurrence: occ.isOccurrence
             });
+
+            if (occ.endDate >= yearStart && occ.startDate <= yearEnd) {
+              countedInYear = true;
+              const cStart = occ.startDate < yearStart ? yearStart : occ.startDate;
+              const cEnd = occ.endDate > yearEnd ? yearEnd : occ.endDate;
+              const mStart = Number(cStart.slice(5, 7)) - 1;
+              const mEnd = Number(cEnd.slice(5, 7)) - 1;
+              for (let m = mStart; m <= mEnd; m++) {
+                monthMask |= (1 << m);
+              }
+            }
+          }
+
+          if (countedInYear) {
+            yearEventCount += 1;
+            for (let m = 0; m < 12; m++) {
+              if (monthMask & (1 << m)) monthCounts[m] += 1;
+            }
           }
         }
 
@@ -1218,11 +1346,11 @@
             cur = addDaysIso(cur, 1);
           }
         }
-        return map;
+        return { map, yearEventCount, monthCounts };
       }
 
       function buildDayIndexForYear(year) {
-        return buildDayIndexForRange(`${year}-01-01`, `${year}-12-31`);
+        return buildDayIndexForRange(`${year}-01-01`, `${year}-12-31`, year);
       }
 
       // Reusable autocomplete dropdown for title and tag inputs
@@ -1483,8 +1611,16 @@
         saveTags(state.tags);
 
         if (usedCount > 0) {
-          state.events = state.events.map((ev) => (ev.tag === tagName ? { ...ev, tag: '' } : ev));
-          saveEvents(state.events);
+          const updatedEvents = [];
+          state.events = state.events.map((ev) => {
+            if (ev.tag === tagName) {
+              const next = { ...ev, tag: '' };
+              updatedEvents.push(next);
+              return next;
+            }
+            return ev;
+          });
+          putEventsInDb(updatedEvents);
         }
 
         if (state.selectedTag === tagName) {
@@ -1972,7 +2108,7 @@
         const yearStart = `${state.year}-01-01`;
         const yearEnd = `${state.year}-12-31`;
 
-        let dayIndex;
+        let indexResult;
         if (isExpanded) {
           const mExp = state.selectedMonth;
           const dimExp = new Date(state.year, mExp + 1, 0).getDate();
@@ -1981,12 +2117,13 @@
           const trailingExp = totalGridCells - (firstWdExp + dimExp);
           const gridStart = addDaysIso(toIsoDate(state.year, mExp, 1), -firstWdExp);
           const gridEnd = addDaysIso(toIsoDate(state.year, mExp, dimExp), trailingExp);
-          dayIndex = buildDayIndexForRange(gridStart, gridEnd);
+          indexResult = buildDayIndexForRange(gridStart, gridEnd, state.year);
         } else {
-          dayIndex = buildDayIndexForYear(state.year);
+          indexResult = buildDayIndexForYear(state.year);
         }
-
-        const totalInYear = state.events.filter((ev) => isEventShownOnCalendar(ev) && eventOverlapsPeriod(ev, yearStart, yearEnd)).length;
+        const dayIndex = indexResult.map;
+        const totalInYear = indexResult.yearEventCount;
+        const monthCounts = indexResult.monthCounts;
         const activeRange = getActiveRangeHighlight();
         const isIsolated = Boolean(state.isolatedEventId || state.isolatedTag);
 
@@ -2028,9 +2165,7 @@
           });
 
           const daysInMonth = new Date(state.year, m + 1, 0).getDate();
-          const mStart = toIsoDate(state.year, m, 1);
-          const mEnd = toIsoDate(state.year, m, daysInMonth);
-          const monthEventCount = state.events.filter((ev) => isEventShownOnCalendar(ev) && eventOverlapsPeriod(ev, mStart, mEnd)).length;
+          const monthEventCount = monthCounts[m] || 0;
 
           const countEl = document.createElement('span');
           countEl.className = 'month-count';
@@ -2736,6 +2871,12 @@
         }
 
         const q = state.searchQuery.trim().toLowerCase();
+        const filterKey = `${state.year}|${state.selectedMonth}|${state.isolatedTag || ''}|${q}`;
+        if (filterKey !== lastAllEventsFilterKey) {
+          allEventsVisibleLimit = EVENTS_LIST_PAGE_SIZE;
+          lastAllEventsFilterKey = filterKey;
+        }
+
         const filteredItems = [];
         for (const ev of state.events) {
           if (state.isolatedTag && ev.tag !== state.isolatedTag) continue;
@@ -2771,8 +2912,10 @@
           return;
         }
 
-        for (const item of filteredItems) {
-          els.allEventsList.appendChild(
+        const visibleItems = filteredItems.slice(0, allEventsVisibleLimit);
+        const frag = document.createDocumentFragment();
+        for (const item of visibleItems) {
+          frag.appendChild(
             createEventCard(item.ev, {
               baseEvent: item.ev,
               occStart: item.firstOcc.startDate,
@@ -2781,6 +2924,28 @@
             })
           );
         }
+
+        if (filteredItems.length > visibleItems.length) {
+          const remaining = filteredItems.length - visibleItems.length;
+          const nextStep = Math.min(EVENTS_LIST_PAGE_SIZE, remaining);
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'btn btn-sm';
+          moreBtn.style.width = '100%';
+          moreBtn.style.marginTop = '4px';
+          moreBtn.textContent = t('sidebar.showMoreEvents', {
+            next: nextStep,
+            shown: visibleItems.length,
+            total: filteredItems.length
+          });
+          moreBtn.addEventListener('click', () => {
+            allEventsVisibleLimit += EVENTS_LIST_PAGE_SIZE;
+            renderAllEventsList();
+          });
+          frag.appendChild(moreBtn);
+        }
+
+        els.allEventsList.appendChild(frag);
       }
 
       // CRUD operations
@@ -2790,7 +2955,7 @@
         if (!window.confirm(t('sidebar.confirmDeleteEvent', { title: target.title }))) return;
 
         state.events = state.events.filter((ev) => ev.id !== id);
-        saveEvents(state.events);
+        deleteEventInDb(id);
         if (state.editingId === id) {
           closeFormPanel({ reset: true });
         }
@@ -2865,14 +3030,17 @@
           saveTags(state.tags);
         }
 
+        let savedEvent = null;
         if (state.editingId) {
-          state.events = state.events.map((ev) =>
-            ev.id === state.editingId
-              ? { ...ev, title, text, startDate, endDate, tag, color, recurrence, reminder }
-              : ev
-          );
+          state.events = state.events.map((ev) => {
+            if (ev.id === state.editingId) {
+              savedEvent = { ...ev, title, text, startDate, endDate, tag, color, recurrence, reminder };
+              return savedEvent;
+            }
+            return ev;
+          });
         } else {
-          state.events.push({
+          savedEvent = {
             id: generateId(),
             title,
             text,
@@ -2882,10 +3050,11 @@
             color,
             recurrence,
             reminder
-          });
+          };
+          state.events.push(savedEvent);
         }
 
-        saveEvents(state.events);
+        putEventInDb(savedEvent);
 
         if (state.isolatedEventId) state.isolatedEventId = null;
         if (state.isolatedTag && state.isolatedTag !== tag) state.isolatedTag = null;
@@ -5286,7 +5455,7 @@
           state.isolatedEventId = null;
           state.isolatedTag = null;
           state.selectedCalendarEventId = null;
-          saveEvents(state.events);
+          clearEventsInDb();
           saveTags(state.tags);
           resetForm(true);
           renderAuthAndSettingsUI();
@@ -5339,6 +5508,7 @@
       async function bootstrap() {
         await loadI18n();
         applyDomTranslations();
+        state.events = await loadEvents();
         // If no tags were saved in localStorage yet, reload localized preset tags
         try {
           if (!localStorage.getItem(TAGS_STORAGE_KEY)) {

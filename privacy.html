@@ -193,9 +193,9 @@
     </div>
 
     <h2 data-i18n="privacy.s1Title">1. What data is stored locally in your browser</h2>
-    <p data-i18n-html="privacy.s1Intro">To work without requiring registration, the app stores data in your browser’s local storage (<code>localStorage</code> and <code>sessionStorage</code>):</p>
+    <p data-i18n-html="privacy.s1Intro">To work without requiring registration, the app stores data locally in your browser (<code>IndexedDB</code>, <code>localStorage</code>, and <code>sessionStorage</code>):</p>
     <ul>
-      <li data-i18n-html="privacy.s1Li1">list of events (title, description, dates, range, tag, color, recurrence rules, reminder settings) — key <code>calendar_events_v1</code>;</li>
+      <li data-i18n-html="privacy.s1Li1">list of events (title, description, dates, range, tag, color, recurrence rules, reminder settings) — <code>IndexedDB</code> database <code>calendar_events_db</code>;</li>
       <li data-i18n-html="privacy.s1Li2">list of tags and their colors — key <code>calendar_tags_v1</code>;</li>
       <li data-i18n-html="privacy.s1Li3">interface and backup preferences (panel width, statistics mode, color theme, last backup date, auto-save flag) — keys <code>calendar_settings_v1</code>, <code>calendar_sidebar_width_v1</code>, <code>calendar_theme_v1</code>;</li>
       <li data-i18n-html="privacy.s1Li4">records of already-shown local reminders — key <code>calendar_fired_reminders_v1</code>;</li>
@@ -245,7 +245,7 @@
     <div data-lang-only="ru" hidden>
       <h2>Summary (English)</h2>
       <p>
-        <strong>Event Calendar</strong> (<code>calendar-of-events.github.io</code>) is a client-side web application with no developer backend. All events, tags, reminders, and settings are stored locally in your browser (<code>localStorage</code>). No account or login is required to use the app. When you voluntarily sign in with Google, the app uses <code>openid</code>, <code>email</code>, and <code>profile</code> only to display your account, and <code>https://www.googleapis.com/auth/drive.file</code> only to read/write its own backup file (<code>calendar-events-backup.json</code>) on your personal Google Drive. No data is collected, sold, or shared with third parties, and use of Google API data complies with the Google API Services User Data Policy, including the Limited Use requirements.
+        <strong>Event Calendar</strong> (<code>calendar-of-events.github.io</code>) is a client-side web application with no developer backend. All events, tags, reminders, and settings are stored locally in your browser (<code>IndexedDB</code> and <code>localStorage</code>). No account or login is required to use the app. When you voluntarily sign in with Google, the app uses <code>openid</code>, <code>email</code>, and <code>profile</code> only to display your account, and <code>https://www.googleapis.com/auth/drive.file</code> only to read/write its own backup file (<code>calendar-events-backup.json</code>) on your personal Google Drive. No data is collected, sold, or shared with third parties, and use of Google API data complies with the Google API Services User Data Policy, including the Limited Use requirements.
       </p>
     </div>
 
